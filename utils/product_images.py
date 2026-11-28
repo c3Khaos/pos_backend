@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 MAX_PIXELS = 25_000_000                  # decompression-bomb guard (~25 megapixels)
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024       # raw upload cap (the browser sends ~50 KB)
 MAIN_SIZE        = 800                   # px, long side
-THUMB_SIZE       = 240
+THUMB_SIZE       = 320
 ALLOWED_FORMATS  = {"JPEG", "PNG", "WEBP"}
 TIMEOUT          = 15                    # seconds, for storage calls
 
