@@ -2,6 +2,7 @@ from extensions import db
 from sqlalchemy import Numeric
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timezone
+from utils.product_images import public_url, thumb_path   # top of file
 
 # ── Timestamp serialization helper ──────────────────────────────────────────
 def iso_utc(dt):
@@ -181,6 +182,7 @@ class Product(db.Model):
     barcode             = db.Column(db.String,         nullable=True, index=True)
     sold_loose          = db.Column(db.Boolean,        default=False, nullable=True)
     low_stock_threshold = db.Column(db.Integer,        nullable=True)
+    image_path          = db.Column(db.String(255), nullable=True)     # in Product
 
     # ── SECURITY: barcode unique PER TENANT, not globally ─────────────────
     # Two shops may legitimately stock the same product with the same barcode.
@@ -203,6 +205,8 @@ class Product(db.Model):
             "barcode":             self.barcode,
             "sold_loose":          self.sold_loose,
             "low_stock_threshold": self.low_stock_threshold,
+            "image_url": public_url(self.image_path),
+            
         }
 
 
