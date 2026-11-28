@@ -47,10 +47,10 @@ def _cfg():
 
 
 def _auth_headers(key):
-    """New-style secret keys (sb_secret_...) are NOT JWTs: Supabase says to send
-    them in `apikey` only. Legacy service_role keys are JWTs and also need Bearer."""
-    if key.startswith("sb_secret_"):
-        return {"apikey": key}
+    """Storage's REST API REQUIRES an Authorization header (an apikey alone gets
+    400 "headers must have required property 'authorization'"), so always send both.
+    Legacy service_role keys (JWTs) are known to work this way. If you use a new
+    sb_secret_ key and Supabase rejects it, switch to the legacy service_role key."""
     return {"apikey": key, "Authorization": f"Bearer {key}"}
 
 
@@ -145,8 +145,16 @@ def upload(path, data):
             timeout=TIMEOUT,
         )
         r.raise_for_status()
-    except requests.RequestException:
-        log.exception("Supabase upload failed for %s", path)
+    except requests.RequestException as exc:
+        # Log what Supabase actually said (never shown to the user, never includes the key).
+        resp = getattr(exc, "response", None)
+        log.error(
+            "Supabase upload failed for %s: %s | status=%s body=%s | bucket=%s",
+            path, exc.__class__.__name__,
+            getattr(resp, "status_code", None),
+            (resp.text[:300] if resp is not None else None),
+            bucket,
+        )
         raise ImageError("Could not save the image. Please try again.", 502)
 
 
