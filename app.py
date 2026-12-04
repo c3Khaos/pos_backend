@@ -41,6 +41,7 @@ from resources.debtors   import DebtorListResource, DebtorDetailResource, Debtor
 from services.report_service import get_daily_report_data, get_recipient_emails
 from services.email_service  import send_daily_report
 from resources.categories import CategoryListResource, CategoryResource
+from resources.product_image_routes import ProductImageResource
 
 load_dotenv()
 
@@ -129,6 +130,8 @@ with app.app_context():
     api.add_resource(OnboardResource,          "/onboard")
     api.add_resource(SuperAdminResource,       "/superadmin/tenants")
     api.add_resource(SuperAdminTenantResource, "/superadmin/tenants/<int:tenant_id>")
+
+    api.add_resource(ProductImageResource, "/products/<int:product_id>/image")
 # ── Health check + cron keepalive ─────────────────────────────────────────────
 @app.route("/")
 def index():
